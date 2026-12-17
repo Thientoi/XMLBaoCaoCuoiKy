@@ -4,6 +4,8 @@
 
 Luồng nghiệp vụ: **Nhân viên → Phân ca → Chấm công → Tính lương → Thống kê → Lưu trữ XML**.
 
+**Video demo:** [VideoDemo_QuanLyNhanVienNhaHang.mp4](docs/VideoDemo_QuanLyNhanVienNhaHang.mp4) (2 phút 36 giây, 1920×1080, có phụ đề).
+
 ![Màn hình tổng quan](docs/hinh/man-hinh/tong-quan.png)
 
 ## Chức năng

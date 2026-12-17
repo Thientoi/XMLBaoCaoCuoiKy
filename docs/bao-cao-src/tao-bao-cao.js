@@ -6,7 +6,7 @@ const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, TableOfContents, StyleLevel, Footer, Header,
   PageNumber, Table, TableRow, TableCell, WidthType, BorderStyle, ShadingType, ImageRun, LevelFormat, NumberFormat,
-  VerticalAlign, TableLayoutType, PageBorderDisplay, PageBorderOffsetFrom, TabStopType,
+  VerticalAlign, TableLayoutType, PageBorderDisplay, PageBorderOffsetFrom, TabStopType, ExternalHyperlink,
 } = require('docx');
 const T = require('./tienich');
 
@@ -33,6 +33,11 @@ const BIA = {
   ],
   noiLam: 'Đà Nẵng',
   thoiGian: 'tháng 12 năm 2026',
+  // Liên kết ở trang "Thông tin nộp bài" (nộp một file Word kèm link mã nguồn và video).
+  lienKet: {
+    github: 'https://github.com/Thientoi/XMLBaoCaoCuoiKy',
+    video: 'https://github.com/Thientoi/XMLBaoCaoCuoiKy/raw/main/docs/VideoDemo_QuanLyNhanVienNhaHang.mp4',
+  },
 };
 BIA.nhom = BIA.sinhVien.length > 1;
 BIA.xung = BIA.nhom ? 'chúng em' : 'em'; // cách xưng trong lời cảm ơn và lời mở đầu
@@ -321,10 +326,68 @@ function tieuDeTruoc(text, opts) {
   });
 }
 
+/** Ô bảng ở trang "Thông tin nộp bài". */
+function oNopBai(doanVan, rong, dau) {
+  return new TableCell({
+    width: { size: rong, type: WidthType.DXA },
+    margins: { top: 90, bottom: 90, left: 120, right: 120 },
+    verticalAlign: VerticalAlign.CENTER,
+    shading: dau ? { type: ShadingType.CLEAR, color: 'auto', fill: 'D9E2F3' } : undefined,
+    children: doanVan,
+  });
+}
+
+function dongNopBai(text, extra) {
+  return new Paragraph({ spacing: { after: 30, line: 276 }, children: [new TextRun(Object.assign({ text, font: FONT, size: 26 }, extra || {}))] });
+}
+
+function lienKetNopBai(url) {
+  return new Paragraph({
+    spacing: { after: 30, line: 276 },
+    children: [new ExternalHyperlink({ link: url, children: [new TextRun({ text: url, font: FONT, size: 24, color: '0563C1', underline: {} })] })],
+  });
+}
+
+/** Trang "Thông tin nộp bài": thông tin nhóm và các liên kết bấm được tới mã nguồn, video demo. */
+function trangNopBai() {
+  const L = BIA.lienKet;
+  const rong1 = 2600, rong2 = RONG_TRANG - rong1;
+  const hang = [
+    ['Đề tài', [dongNopBai('Xây dựng hệ thống quản lý nhân viên nhà hàng quy mô vừa và nhỏ')]],
+    ['Học phần', [dongNopBai('Công nghệ XML · Lớp học phần ' + BIA.lopHocPhan)]],
+    ['Nhóm thực hiện', BIA.sinhVien.map((s, i) => dongNopBai(s.ten + ' – ' + s.mssv + (i === 0 && BIA.nhom ? ' (nhóm trưởng)' : '')))],
+    ['Mã nguồn (GitHub)', [lienKetNopBai(L.github)]],
+    ['Video demo', [lienKetNopBai(L.video),
+      dongNopBai('Bấm liên kết để tải video (2 phút 36 giây, 6 MB, có phụ đề) rồi mở bằng trình phát video.', { italics: true, size: 24, color: '595959' })]],
+    ['Cách chạy', [dongNopBai('Trên trang GitHub chọn Code → Download ZIP (hoặc git clone), giải nén, mở QuanLyNhanVienNhaHang.sln bằng Visual Studio 2022 và nhấn F5.')]],
+    ['Tài khoản dùng thử', [dongNopBai('admin / admin123 (Quản trị) · quanly / quanly123 (Quản lý) · ketoan / ketoan123 (Kế toán)')]],
+  ];
+  return [
+    new Paragraph({
+      alignment: AlignmentType.JUSTIFIED, spacing: { after: 240, line: 312 },
+      children: [new TextRun({ text: 'Nhóm nộp một file Word là báo cáo này. Mã nguồn và video demo được lưu trên GitHub theo các liên kết dưới đây; bấm vào liên kết để mở.', font: FONT })],
+    }),
+    new Table({
+      width: { size: RONG_TRANG, type: WidthType.DXA },
+      columnWidths: [rong1, rong2],
+      layout: TableLayoutType.FIXED, // giữ bề rộng cột, liên kết dài tự xuống dòng thay vì làm bảng tràn lề
+      rows: hang.map(([nhan, noiDung]) => new TableRow({
+        cantSplit: true,
+        children: [oNopBai([dongNopBai(nhan, { bold: true })], rong1, true), oNopBai(noiDung, rong2, false)],
+      })),
+    }),
+  ];
+}
+
 const phanDau = [];
 const loiCamOn = path.join(__dirname, 'noi-dung', 'phan-dau.js');
 const pd = fs.existsSync(loiCamOn) ? require(loiCamOn)(T, BIA) : { loiCamOn: [], nhanXet: true, vietTat: [] };
-phanDau.push(tieuDeTruoc('LỜI CẢM ƠN'));
+// Thầy yêu cầu nộp một file Word kèm link mã nguồn và video: trang này đứng ngay sau bìa.
+if (BIA.lienKet) {
+  phanDau.push(tieuDeTruoc('THÔNG TIN NỘP BÀI'));
+  phanDau.push(...trangNopBai());
+}
+phanDau.push(tieuDeTruoc('LỜI CẢM ƠN', { trangMoi: !!BIA.lienKet }));
 for (const n of pd.loiCamOn) phanDau.push(...dung(n));
 if (pd.nhanXet) {
   phanDau.push(tieuDeTruoc('NHẬN XÉT CỦA GIẢNG VIÊN HƯỚNG DẪN', { trangMoi: true }));

@@ -24,7 +24,7 @@ const BIA = {
   khoa: 'KHOA CÔNG NGHỆ SỐ',
   logo: path.join(T.ROOT, 'docs', 'hinh', 'logo-ute.png'),
   hocPhan: 'CÔNG NGHỆ XML',
-  giangVien: '……………………………………………',
+  giangVien: 'Ngô Lê Quân',
   lopHocPhan: '126CNX01_CS2_304',
   sinhVien: [
     { ten: 'Nguyễn Thiện Tới', mssv: '23115141122125' },
@@ -355,6 +355,7 @@ function trangNopBai() {
   const hang = [
     ['Đề tài', [dongNopBai('Xây dựng hệ thống quản lý nhân viên nhà hàng quy mô vừa và nhỏ')]],
     ['Học phần', [dongNopBai('Công nghệ XML · Lớp học phần ' + BIA.lopHocPhan)]],
+    ['Giảng viên hướng dẫn', [dongNopBai(BIA.giangVien)]],
     ['Nhóm thực hiện', BIA.sinhVien.map((s, i) => dongNopBai(s.ten + ' – ' + s.mssv + (i === 0 && BIA.nhom ? ' (nhóm trưởng)' : '')))],
     ['Mã nguồn (GitHub)', [lienKetNopBai(L.github)]],
     ['Video demo', [lienKetNopBai(L.video),

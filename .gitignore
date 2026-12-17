@@ -1,0 +1,15 @@
+# Kết quả build của Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Thư viện npm của bộ sinh báo cáo (cài lại bằng npm install)
+node_modules/
+
+# Tệp khóa tạm của Word
+~$*
+
+# Bảng phân công có thông tin liên lạc của thành viên: chỉ in ra, không công khai
+docs/PhanCongNhiemVu.*
